@@ -51,7 +51,15 @@ if (typeof version !== 'string' || !/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
 }
 const assets = path.join(root, 'assets');
 const downloads = path.join(root, 'downloads');
-const files = [index, english, englishRedirect, guide, stylesheet, versionFile, ...filesIn(assets, assetTypes), ...filesIn(downloads, downloadTypes)];
+const seoFiles = [];
+for (const name of fs.readdirSync(root).sort()) {
+  if (name === 'robots.txt' || name === 'sitemap.xml' || /^google[a-f0-9]+\.html$/i.test(name)) {
+    const location = path.join(root, name);
+    ordinary(location, false);
+    seoFiles.push(location);
+  }
+}
+const files = [index, english, englishRedirect, guide, stylesheet, versionFile, ...seoFiles, ...filesIn(assets, assetTypes), ...filesIn(downloads, downloadTypes)];
 for (const source of files) {
   if (inside(output, fs.realpathSync(source))) throw Error('Public build inputs must be outside dist/site');
 }
